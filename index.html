@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeUM2025_2026 - Secure Terminal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg-color: #121212;
+            --text-color: #00ff00;
+            --secondary-color: #009900;
+            --accent-color: #ff00ff;
+            --terminal-border: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+            cursor: none;
+        }
+
+        .terminal-container {
+            width: 90%;
+            max-width: 900px;
+            height: 80vh;
+            background-color: #1e1e1e;
+            border: 2px solid var(--terminal-border);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .terminal-header {
+            background-color: var(--terminal-border);
+            color: #ccc;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .header-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .close { background-color: #ff5f56; }
+        .minimize { background-color: #ffbd2e; }
+        .maximize { background-color: #27c93f; }
+
+        .terminal-body {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .terminal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal-body::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background-color: var(--secondary-color);
+            border-radius: 4px;
+        }
+
+        .line {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .prompt::before {
+            content: 'user@SafeUM2025_2026:~$ ';
+            color: var(--accent-color);
+            margin-right: 5px;
+        }
+
+        .response {
+            color: #ddd;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+        }
+
+        .input-line .prompt::before {
+            animation: blink 1s step-end infinite;
+        }
+
+        .instagram-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .instagram-link:hover {
+            text-decoration: underline;
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 255, 0, 0.1) 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 10;
+        }
+
+        .glitch {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noiseFilter)"/></svg>') 0 0;
+            animation: glitch-effect 10s infinite;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        .cursor {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-color);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+        }
+
+        .title {
+            position: absolute;
+            top: 50px;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+            text-align: center;
+            opacity: 0;
+            animation: fadein 2s forwards;
+            animation-delay: 1s;
+        }
+        
+        .loading {
+            font-size: 1.2rem;
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            animation: fadein 1s forwards;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        
+        @keyframes fadein {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes glitch-effect {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="scanline"></div>
+    <div class="glitch"></div>
+    
+    <h1 class="title">SafeUM2025_2026</h1>
+
+    <div class="loading">Initializing System...</div>
+    
+    <div class="terminal-container" style="display: none;">
+        <div class="terminal-header">
+            <span>SafeUM2025_2026 Terminal</span>
+            <div class="header-buttons">
+                <div class="header-button close"></div>
+                <div class="header-button minimize"></div>
+                <div class="header-button maximize"></div>
+            </div>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+            </div>
+    </div>
+    
+    <audio id="typing-sound" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" preload="auto"></audio>
+    <audio id="message-sound" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" preload="auto"></audio>
+    
+    <script>
+        const terminalBody = document.getElementById('terminal-body');
+        const messageSound = document.getElementById('message-sound');
+        const cursor = document.querySelector('.cursor');
+        const terminalContainer = document.querySelector('.terminal-container');
+        const loadingScreen = document.querySelector('.loading');
+        
+        let lastMessageCount = 0;
+
+        function fetchMessages() {
+            // Make sure the API URL is correct. If you host the backend on a different service,
+            // you'll need to use the full URL here.
+            fetch('/api/messages')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > lastMessageCount) {
+                        const newMessages = data.slice(lastMessageCount);
+                        newMessages.forEach(msg => {
+                            const lineElement = document.createElement('div');
+                            lineElement.classList.add('line');
+                            lineElement.innerHTML = `&gt; ${msg}`;
+                            terminalBody.appendChild(lineElement);
+                            terminalBody.scrollTop = terminalBody.scrollHeight;
+                            messageSound.play().catch(e => console.log('Autoplay blocked.'));
+                        });
+                        lastMessageCount = data.length;
+                    }
+                })
+                .catch(error => console.error('Error fetching messages:', error));
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = `${e.clientX}px`;
+            cursor.style.top = `${e.clientY}px`;
+        });
+        
+        function initSystem() {
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                terminalContainer.style.display = 'flex';
+                setInterval(fetchMessages, 3000);
+                fetchMessages();
+            }, 3000);
+        }
+        
+        initSystem();
+    </script>
+</body>
+</html>
